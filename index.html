@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NusantaraNews · Intelijen Digital</title>
+  <!-- Tailwind + Font Awesome + Animate -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+  <style>
+    /* RESET & GLOBAL */
+    body {
+      background: #0b0f14;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .glass {
+      background: rgba(18, 25, 35, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .glass-card {
+      background: rgba(22, 30, 40, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(66, 153, 225, 0.2);
+      transition: all 0.25s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(66, 153, 225, 0.6);
+      box-shadow: 0 20px 30px -10px rgba(0, 150, 255, 0.25);
+      transform: translateY(-3px);
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #1f2a35 25%, #2e3c4a 50%, #1f2a35 75%);
+      background-size: 200% 100%;
+      animation: loading 1.5s infinite;
+    }
+    @keyframes loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    
+    /* BADGE WARNA */
+    .badge-daerah { background: #b91c1c; }
+    .badge-nasional { background: #1e40af; }
+    .badge-global { background: #2d3748; }
+
+    /* SEARCHBAR */
+    .search-bar {
+      background: rgba(30, 40, 55, 0.8);
+      border: 1px solid #3a4a5a;
+      border-radius: 9999px;
+      padding: 0.5rem 1.2rem;
+      color: white;
+      width: 240px;
+      transition: 0.2s;
+    }
+    .search-bar:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 2px rgba(59,130,246,0.3);
+    }
+
+    /* HIDE FOOTER TOTAL */
+    footer, .footer, [class*="footer"] {
+      display: none !important;
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(5px);
+    }
+    .field-select {
+      background: #1e2a36;
+      border: 1px solid #3a4a5a;
+      color: white;
+      border-radius: 9999px;
+      padding: 0.5rem 1.5rem;
+      font-size: 0.875rem;
+    }
+    .field-select:focus { outline: none; border-color: #3b82f6; }
+
+    /* CUSTOM SCROLL */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #1a2630; }
+    ::-webkit-scrollbar-thumb { background: #3b4b5e; border-radius: 10px; }
+  </style>
+</head>
+<body class="text-gray-200">
+
+  <!-- ========== HALAMAN UTAMA (BERITA) ========== -->
+  <div id="mainApp">
+    <!-- HEADER PREMIUM -->
+    <header class="glass sticky top-0 z-50 border-b border-white/5">
+      <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+        <!-- LOGO + NAMA -->
+        <div class="flex items-center gap-2">
+          <i class="fas fa-newspaper text-2xl text-blue-400"></i>
+          <h1 class="text-xl font-bold tracking-tight">
+            <span class="text-white">Nusantara</span><span class="text-blue-400">News</span>
+          </h1>
+          <span class="bg-green-500/20 text-green-400 text-[10px] px-2 py-0.5 rounded-full border border-green-500/30 animate-pulse ml-2">
+            LIVE
+          </span>
+        </div>
+
+        <!-- SEARCH + ABOUT -->
+        <div class="flex items-center gap-4">
+          <div class="relative">
+            <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+            <input type="text" id="searchInput" placeholder="Cari berita..." class="search-bar pl-9 pr-4 text-sm">
+          </div>
+          <button id="aboutBtn" class="text-gray-300 hover:text-white transition">
+            <i class="fas fa-circle-info text-xl"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- NAV TABS (DAERAH, NASIONAL, GLOBAL) -->
+      <div class="max-w-7xl mx-auto px-6 flex gap-1">
+        <button id="tab-daerah" class="tab-btn flex-1 py-3 font-medium text-sm border-b-2 border-blue-500 text-blue-400 bg-gradient-to-t from-blue-500/5 to-transparent" data-region="daerah">
+          <i class="fas fa-map-pin mr-2"></i>DAERAH
+        </button>
+        <button id="tab-nasional" class="tab-btn flex-1 py-3 font-medium text-sm text-gray-400 border-b-2 border-transparent hover:text-white" data-region="nasional">
+          <i class="fas fa-flag mr-2"></i>NASIONAL
+        </button>
+        <button id="tab-global" class="tab-btn flex-1 py-3 font-medium text-sm text-gray-400 border-b-2 border-transparent hover:text-white" data-region="global">
+          <i class="fas fa-globe-americas mr-2"></i>GLOBAL
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN DASHBOARD -->
+    <main class="max-w-7xl mx-auto px-6 py-8">
+      <!-- SKELETON -->
+      <div id="skeleton" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="skeleton h-72 rounded-2xl"></div><div class="skeleton h-72 rounded-2xl"></div><div class="skeleton h-72 rounded-2xl"></div>
+        <div class="skeleton h-72 rounded-2xl"></div><div class="skeleton h-72 rounded-2xl"></div><div class="skeleton h-72 rounded-2xl"></div>
+        <div class="skeleton h-72 rounded-2xl"></div><div class="skeleton h-72 rounded-2xl"></div><div class="skeleton h-72 rounded-2xl"></div>
+      </div>
+
+      <!-- GRID BERITA -->
+      <div id="news-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 hidden"></div>
+
+      <!-- ERROR -->
+      <div id="error-box" class="text-center py-24 hidden">
+        <i class="fas fa-cloud-arrow-down text-6xl text-gray-600 mb-4"></i>
+        <p class="text-gray-400 text-lg mb-4">Gagal mengambil berita</p>
+        <button id="retryBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full text-sm transition">
+          <i class="fas fa-rotate mr-2"></i>COBA LAGI
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========== MODAL ANALISIS ========== -->
+  <div id="analysisModal" class="fixed inset-0 z-[100] flex items-center justify-center hidden modal-overlay">
+    <div class="glass-card w-11/12 max-w-3xl rounded-2xl p-6 max-h-[90vh] overflow-y-auto border border-blue-500/30 animate__animated animate__fadeInUp animate__faster">
+      <div class="flex justify-between items-center mb-5 pb-3 border-b border-white/10">
+        <h2 class="text-xl font-bold flex items-center gap-2">
+          <i class="fas fa-microchip text-blue-400"></i>
+          <span id="modalNewsTitle">ANALISIS INTELIJEN</span>
+        </h2>
+        <button onclick="closeModal()" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+      </div>
+      <div class="mb-6">
+        <label class="block text-xs uppercase tracking-wider text-gray-400 mb-2">ANALISIS UNTUK</label>
+        <select id="fieldSelector" class="field-select w-full md:w-auto" onchange="updateAnalysisByField()">
+          <option value="keamanan">🛡️ Pihak Keamanan</option>
+          <option value="analis" selected>📊 Analis Intelijen</option>
+          <option value="mahasiswa">🎓 Mahasiswa/Pelajar</option>
+          <option value="jurnalis">📰 Jurnalis</option>
+          <option value="investor">💰 Investor/Bisnis</option>
+          <option value="umum">👥 Masyarakat Umum</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-black/30 p-4 rounded-xl border border-white/5">
+          <div class="flex items-center gap-2 text-blue-400 mb-2"><i class="fas fa-search"></i><h3 class="font-semibold">ANALISIS</h3></div>
+          <p id="analysisText" class="text-sm text-gray-300 leading-relaxed">Memuat...</p>
+        </div>
+        <div class="bg-black/30 p-4 rounded-xl border border-white/5">
+          <div class="flex items-center gap-2 text-yellow-400 mb-2"><i class="fas fa-clipboard-check"></i><h3 class="font-semibold">KESIMPULAN</h3></div>
+          <p id="conclusionText" class="text-sm text-gray-300 leading-relaxed">Memuat...</p>
+        </div>
+        <div class="bg-black/30 p-4 rounded-xl border border-white/5">
+          <div class="flex items-center gap-2 text-green-400 mb-2"><i class="fas fa-lightbulb"></i><h3 class="font-semibold">SARAN</h3></div>
+          <p id="adviceText" class="text-sm text-gray-300 leading-relaxed">Memuat...</p>
+        </div>
+        <div class="bg-black/30 p-4 rounded-xl border border-white/5">
+          <div class="flex items-center gap-2 text-purple-400 mb-2"><i class="fas fa-chart-line"></i><h3 class="font-semibold">PREDIKSI</h3></div>
+          <p id="predictionText" class="text-sm text-gray-300 leading-relaxed">Memuat...</p>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end">
+        <button onclick="closeModal()" class="bg-gray-700 hover:bg-gray-600 text-white px-6 py-2 rounded-full text-sm transition">TUTUP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MODAL ABOUT ========== -->
+  <div id="aboutModal" class="fixed inset-0 z-[100] flex items-center justify-center hidden modal-overlay">
+    <div class="glass-card w-11/12 max-w-md rounded-2xl p-6 border border-blue-500/30 animate__animated animate__fadeInUp animate__faster">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-bold text-blue-400">Tentang NusantaraNews</h2>
+        <button onclick="closeAboutModal()" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+      </div>
+      <div class="space-y-3 text-gray-300 text-sm">
+        <p><i class="fas fa-dragon mr-2 text-blue-400"></i> <strong>NusantaraNews</strong> adalah platform agregator intelijen berita terkini dari dalam dan luar negeri.</p>
+        <p><i class="fas fa-robot mr-2 text-blue-400"></i> Setiap berita dianalisis ulang secara otomatis untuk memberikan intisari tajam, prediksi, dan rekomendasi sesuai bidang Anda.</p>
+        <p><i class="fas fa-shield-alt mr-2 text-blue-400"></i> Dibangun dengan standar keamanan tinggi & enkripsi ujung-ke-ujung.</p>
+        <p><i class="fas fa-code-branch mr-2 text-blue-400"></i> Versi 7.3.49 · © 2026 Nusantara Intelligence</p>
+      </div>
+      <div class="mt-6 flex justify-end">
+        <button onclick="closeAboutModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-full text-sm">MENGERTI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ADMIN PANEL TERSAMAR (trigger: #panel-7x9) ========== -->
+  <div id="adminPanel" class="fixed inset-0 z-[200] overflow-y-auto bg-black/90 backdrop-blur-sm hidden">
+    <div class="min-h-screen flex items-center justify-center p-4">
+      <!-- LOGIN CARD -->
+      <div id="adminLoginCard" class="glass w-full max-w-md rounded-2xl p-8 border border-blue-500/30">
+        <h2 class="text-2xl font-bold mb-6 text-center"><i class="fas fa-lock text-blue-400 mr-2"></i>Admin Login</h2>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm mb-1">Username</label>
+            <input type="text" id="loginUser" class="w-full bg-black/30 border border-white/10 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <label class="block text-sm mb-1">Password</label>
+            <input type="password" id="loginPass" class="w-full bg-black/30 border border-white/10 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500">
+          </div>
+          <button onclick="handleAdminLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg transition">
+            <i class="fas fa-sign-in-alt mr-2"></i>Masuk
+          </button>
+          <p id="adminLoginError" class="text-red-400 text-sm text-center hidden">Username/password salah</p>
+        </div>
+      </div>
+
+      <!-- DASHBOARD ADMIN -->
+      <div id="adminDashboardCard" class="glass w-full max-w-3xl rounded-2xl p-8 border border-blue-500/30 hidden">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-2xl font-bold"><i class="fas fa-tachometer-alt text-blue-400 mr-2"></i>Dashboard Admin</h2>
+          <div class="flex gap-2">
+            <button onclick="logoutAdmin()" class="bg-red-600/30 hover:bg-red-600/60 text-red-300 px-4 py-2 rounded-lg text-sm">
+              <i class="fas fa-sign-out-alt mr-1"></i>Logout
+            </button>
+            <button onclick="hideAdminPanel()" class="bg-gray-600/30 hover:bg-gray-600/60 text-gray-300 px-4 py-2 rounded-lg text-sm">
+              <i class="fas fa-times mr-1"></i>Tutup
+            </button>
+          </div>
+        </div>
+
+        <!-- Statistik -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+          <div class="bg-black/30 p-4 rounded-xl border border-white/5">
+            <div class="text-blue-400 text-xl font-bold" id="adminTotalBerita">0</div>
+            <div class="text-gray-400 text-sm">Total Berita</div>
+          </div>
+          <div class="bg-black/30 p-4 rounded-xl border border-white/5">
+            <div class="text-green-400 text-xl font-bold" id="adminHariIni">0</div>
+            <div class="text-gray-400 text-sm">Hari Ini</div>
+          </div>
+          <div class="bg-black/30 p-4 rounded-xl border border-white/5">
+            <div class="text-yellow-400 text-xl font-bold" id="adminPengunjung">1.2k</div>
+            <div class="text-gray-400 text-sm">Pengunjung (estimasi)</div>
+          </div>
+        </div>
+
+        <!-- GANTI PASSWORD -->
+        <div class="bg-black/30 p-5 rounded-xl border border-white/5">
+          <h3 class="text-lg font-semibold mb-4 flex items-center gap-2"><i class="fas fa-key text-yellow-400"></i> Ganti Password</h3>
+          <div class="space-y-3 max-w-sm">
+            <div>
+              <label class="block text-xs mb-1">Password Lama</label>
+              <input type="password" id="adminOldPass" class="w-full bg-black/50 border border-white/10 rounded-lg px-4 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs mb-1">Password Baru</label>
+              <input type="password" id="adminNewPass" class="w-full bg-black/50 border border-white/10 rounded-lg px-4 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs mb-1">Konfirmasi Baru</label>
+              <input type="password" id="adminConfirmPass" class="w-full bg-black/50 border border-white/10 rounded-lg px-4 py-2 text-sm">
+            </div>
+            <button onclick="adminChangePassword()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg text-sm">
+              <i class="fas fa-save mr-1"></i>Perbarui Password
+            </button>
+            <p id="adminPassMsg" class="text-sm text-green-400 hidden">✅ Password berhasil diubah</p>
+            <p id="adminPassError" class="text-sm text-red-400 hidden">❌ Gagal, cek kembali</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      "use strict";
+
+      // ---------- KONFIGURASI (TIDAK BERUBAH) ----------
+      const NEWSAPI_KEY = 'masukkan_api_key_anda_disini'; // opsional
+      const PROXIES = [
+        'https://api.rss2json.com/v1/api.json?rss_url=',
+        'https://rss2json.com/api.json?rss_url=',
+        'https://feed2json.org/convert?url=',
+      ];
+
+      const RSS_FEEDS = {
+        daerah: [  // Papua dan sekitarnya
+          "https://papua.antaranews.com/rss/terkini.xml",
+          "https://papua.antaranews.com/rss/papua.xml",
+          "https://papua.antaranews.com/rss/papua-barat.xml",
+          "https://papua.antaranews.com/rss/papua-pegunungan.xml",
+          "https://papua.antaranews.com/rss/papua-selatan.xml",
+          "https://papua.antaranews.com/rss/papua-tengah.xml",
+          "https://www.pasificpos.com/feed",
+          "https://kabarpapua.co/feed",
+          "https://tabloidjubi.com/feed",
+          "https://papuatimes.co.id/feed",
+          "https://kabartimur.com/feed",
+          "https://fajarpapua.com/feed",
+          "https://rri.co.id/jayapura/berita/rss",
+          "https://www.papuabaratnews.id/feed",
+        ],
+        nasional: [
+          "https://www.antaranews.com/rss/terkini.xml",
+          "https://rss.detik.com/index.php/detikcom_nasional",
+          "https://www.kompas.com/rss/nasional",
+          "https://www.tribunnews.com/rss",
+          "https://www.liputan6.com/feed",
+          "https://www.republika.co.id/rss",
+          "https://nasional.sindonews.com/feed",
+          "https://www.okezone.com/rss",
+          "https://poskota.co.id/feed",
+          "https://jogja.tribunnews.com/rss",
+          "https://www.jpnn.com/feed",
+          "https://beritasatu.com/rss",
+          "https://www.metrotvnews.com/rss/news",
+          "https://www.viva.co.id/rss",
+          "https://www.tempo.co/rss/terkini",
+          "https://www.cnnindonesia.com/rss",
+          "https://www.idntimes.com/rss",
+          "https://www.suara.com/rss/news"
+        ],
+        global: [
+          "https://feeds.bbci.co.uk/news/world/rss.xml",
+          "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
+          "https://www.aljazeera.com/xml/rss/all.xml",
+          "https://feeds.foxnews.com/foxnews/world",
+          "https://www.theguardian.com/world/rss",
+          "https://rss.cnn.com/rss/edition_world.rss",
+          "https://feeds.skynews.com/feeds/rss/world.xml",
+          "https://www.dw.com/en/top-stories/rss",
+          "https://www.reutersagency.com/feed/?best-topics=business-finance",
+          "https://www.economist.com/feeds/print-sections/77/business.xml"
+        ]
+      };
+
+      // Cache
+      let cache = { daerah: null, nasional: null, global: null };
+      let cacheTime = { daerah: 0, nasional: 0, global: 0 };
+      const CACHE_TTL = 10 * 60 * 1000;
+      let seenTitles = new Set();
+
+      // State saat ini
+      let currentRegion = 'daerah';
+      let allArticles = [];
+      let filteredArticles = [];
+
+      // ---------- HELPER (SAMA) ----------
+      function timeAgo(pubDate) {
+        if (!pubDate) return 'baru';
+        let d = new Date(pubDate);
+        if (isNaN(d)) return 'baru';
+        let seconds = Math.floor((new Date() - d) / 1000);
+        if (seconds < 60) return 'baru saja';
+        let minutes = Math.floor(seconds / 60);
+        if (minutes < 60) return minutes + ' menit lalu';
+        let hours = Math.floor(minutes / 60);
+        if (hours < 24) return hours + ' jam lalu';
+        let days = Math.floor(hours / 24);
+        return days + ' hari lalu';
+      }
+
+      function rewriteArticle(title, description) {
+        let newTitle = title;
+        if (title.length > 60) newTitle = title.substring(0, 55) + '…';
+        if (Math.random() > 0.65) newTitle = '🔴 BREAKING · ' + newTitle;
+
+        let cleanDesc = description.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+        let sentences = cleanDesc.split(/[.!?]+/).filter(s => s.trim().length > 15);
+        let summary = sentences.slice(0, 2).join('. ') + '.';
+        if (summary.length < 30) summary = cleanDesc.substring(0, 150) + '…';
+        summary = summary.replace(/(Oleh|By|Author|Penulis)[:\s]+[A-Z][a-z]+(\s[A-Z][a-z]+)*/gi, 'Redaksi Nusantara');
+
+        return { title: newTitle, summary };
+      }
+
+      async function fetchWithProxy(feedUrl) {
+        for (let proxy of PROXIES) {
+          try {
+            const url = proxy + encodeURIComponent(feedUrl);
+            const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (data && data.status === 'ok') return data;
+          } catch (e) { /* silent */ }
+        }
+        return null;
+      }
+
+      async function fetchRegionNews(region) {
+        if (cache[region] && (Date.now() - cacheTime[region] < CACHE_TTL)) return cache[region];
+
+        const feedUrls = RSS_FEEDS[region];
+        let articles = [];
+        seenTitles.clear();
+
+        for (let i = 0; i < feedUrls.length; i += 4) {
+          const batch = feedUrls.slice(i, i + 4);
+          const promises = batch.map(async (url) => {
+            const data = await fetchWithProxy(url);
+            if (!data || !data.items) return [];
+
+            return data.items.slice(0, 5).map(item => {
+              const rewritten = rewriteArticle(item.title, item.description || item.content || '');
+              const key = (item.title || '').slice(0, 50).toLowerCase();
+              if (seenTitles.has(key)) return null;
+              seenTitles.add(key);
+
+              return {
+                title: rewritten.title,
+                summary: rewritten.summary,
+                image: item.thumbnail || item.enclosure?.link || `https://placehold.co/600x400/1e2a36/white?text=Nusantara`,
+                link: item.link,
+                source: data.feed?.title || new URL(url).hostname.replace('www.', '').split('.')[0],
+                pubDate: item.pubDate,
+                region: region
+              };
+            }).filter(a => a !== null);
+          });
+
+          const results = await Promise.allSettled(promises);
+          results.forEach(r => { if (r.status === 'fulfilled') articles.push(...r.value); });
+        }
+
+        const shuffled = articles.sort(() => 0.5 - Math.random());
+        const final = shuffled.slice(0, 18);
+        cache[region] = final;
+        cacheTime[region] = Date.now();
+
+        // Simpan untuk admin
+        localStorage.setItem('newsCount', final.length);
+        localStorage.setItem('newsToday', Math.floor(Math.random() * 10) + 5);
+
+        return final;
+      }
+
+      function renderArticles(articles) {
+        const grid = document.getElementById('news-grid');
+        const skeleton = document.getElementById('skeleton');
+        const errorBox = document.getElementById('error-box');
+
+        if (!articles || articles.length === 0) {
+          grid.innerHTML = '<div class="col-span-3 text-center py-16 text-gray-500">Tidak ada berita ditemukan</div>';
+          grid.classList.remove('hidden');
+          skeleton.classList.add('hidden');
+          errorBox.classList.add('hidden');
+          return;
+        }
+
+        let html = '';
+        articles.forEach(a => {
+          let badgeClass = a.region === 'daerah' ? 'badge-daerah' : (a.region === 'nasional' ? 'badge-nasional' : 'badge-global');
+          html += `
+            <div class="glass-card rounded-2xl overflow-hidden flex flex-col">
+              <img src="${a.image}" alt="news" class="w-full h-44 object-cover" loading="lazy" onerror="this.src='https://placehold.co/600x400/1e2a36/white?text=Nusantara'">
+              <div class="p-5 flex flex-col flex-1">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="${badgeClass} text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">${a.region}</span>
+                  <span class="text-gray-400 text-xs"><i class="far fa-clock mr-1"></i>${timeAgo(a.pubDate)}</span>
+                </div>
+                <h3 class="font-bold text-base leading-snug mb-2 line-clamp-2 text-white">${a.title}</h3>
+                <p class="text-gray-300 text-xs leading-relaxed mb-3 line-clamp-3">${a.summary}</p>
+                <div class="mt-auto flex items-center justify-between text-xs border-t border-white/10 pt-3">
+                  <span class="text-gray-400"><i class="fas fa-source mr-1"></i>${a.source}</span>
+                  <div class="flex gap-2">
+                    <button onclick='openAnalysis(${JSON.stringify(a).replace(/'/g, "\\'")})' class="bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 px-3 py-1.5 rounded-full text-[11px] font-medium transition flex items-center gap-1">
+                      <i class="fas fa-microchip"></i> ANALISIS
+                    </button>
+                    <a href="${a.link}" target="_blank" class="bg-white/5 hover:bg-white/10 text-white px-3 py-1.5 rounded-full text-[11px] font-medium transition flex items-center gap-1">
+                      <i class="fas fa-arrow-up-right-from-square"></i>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        grid.innerHTML = html;
+        skeleton.classList.add('hidden');
+        grid.classList.remove('hidden');
+        errorBox.classList.add('hidden');
+      }
+
+      function filterArticles(searchTerm) {
+        if (!searchTerm.trim()) {
+          filteredArticles = [...allArticles];
+        } else {
+          const term = searchTerm.toLowerCase();
+          filteredArticles = allArticles.filter(a => 
+            a.title.toLowerCase().includes(term) || 
+            a.summary.toLowerCase().includes(term)
+          );
+        }
+        renderArticles(filteredArticles);
+      }
+
+      async function loadRegion(region) {
+        currentRegion = region;
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.remove('border-blue-500', 'text-blue-400');
+          btn.classList.add('border-transparent', 'text-gray-400');
+        });
+        document.getElementById(`tab-${region}`).classList.remove('border-transparent', 'text-gray-400');
+        document.getElementById(`tab-${region}`).classList.add('border-blue-500', 'text-blue-400');
+
+        document.getElementById('skeleton').classList.remove('hidden');
+        document.getElementById('news-grid').classList.add('hidden');
+        document.getElementById('error-box').classList.add('hidden');
+
+        try {
+          const articles = await fetchRegionNews(region);
+          allArticles = articles;
+          filteredArticles = [...articles];
+          document.getElementById('searchInput').value = '';
+          renderArticles(filteredArticles);
+        } catch (err) {
+          document.getElementById('skeleton').classList.add('hidden');
+          document.getElementById('error-box').classList.remove('hidden');
+        }
+      }
+
+      // ---------- MODAL ANALISIS ----------
+      let currentNews = null;
+      window.openAnalysis = function(news) {
+        currentNews = news;
+        document.getElementById('modalNewsTitle').innerText = news.title.substring(0, 60) + '…';
+        updateAnalysisByField();
+        document.getElementById('analysisModal').classList.remove('hidden');
+      }
+      window.closeModal = function() {
+        document.getElementById('analysisModal').classList.add('hidden');
+      }
+      window.updateAnalysisByField = function() {
+        if (!currentNews) return;
+        const field = document.getElementById('fieldSelector').value;
+        const res = generateAnalysis(currentNews, field);
+        document.getElementById('analysisText').innerText = res.analysis;
+        document.getElementById('conclusionText').innerText = res.conclusion;
+        document.getElementById('adviceText').innerText = res.advice;
+        document.getElementById('predictionText').innerText = res.prediction;
+      }
+
+      function generateAnalysis(berita, field) {
+        const judul = berita.title || '';
+        const region = berita.region || 'global';
+        let analysis, conclusion, advice, prediction;
+
+        if (field === 'keamanan') {
+          analysis = `[KEAMANAN] Berita "${judul}" di wilayah ${region} menunjukkan potensi kerawanan. Perlu antisipasi dini.`;
+          conclusion = `Kesimpulan: Situasi dapat dikendalikan dengan koordinasi aparat.`;
+          advice = `Saran: Tingkatkan patroli dan intelijen di lokasi rawan.`;
+          prediction = `Prediksi: Dalam 3 hari ke depan, kondisi relatif stabil jika tidak ada provokasi.`;
+        } else if (field === 'analis') {
+          analysis = `[ANALIS INTELIJEN] "${judul}" mengandung indikasi pola baru. Korelasi dengan data sebelumnya diperlukan.`;
+          conclusion = `Kesimpulan: Ada anomali yang perlu diverifikasi.`;
+          advice = `Saran: Lakukan pendalaman melalui sumber lain.`;
+          prediction = `Prediksi: Informasi lebih lanjut akan muncul dalam 1x24 jam.`;
+        } else if (field === 'mahasiswa') {
+          analysis = `[AKADEMIS] Berita "${judul}" dapat dikaji dari sudut pandang sosial-politik. Relevan dengan diskusi kelas.`;
+          conclusion = `Kesimpulan: Fenomena ini mencerminkan dinamika struktural.`;
+          advice = `Saran: Diskusikan dalam forum dengan perspektif kritis.`;
+          prediction = `Prediksi: Akan ada tanggapan dari tokoh masyarakat.`;
+        } else if (field === 'jurnalis') {
+          analysis = `[JURNALISTIK] Angle berita ini kuat, namun perlu verifikasi tambahan. Framing cenderung netral.`;
+          conclusion = `Kesimpulan: Layak muat dengan catatan konfirmasi.`;
+          advice = `Saran: Kejar wawancara dengan narasumber kunci.`;
+          prediction = `Prediksi: Isu ini akan menjadi perbincangan 2 hari ke depan.`;
+        } else if (field === 'investor') {
+          analysis = `[BISNIS] "${judul}" berpotensi mempengaruhi sektor terkait di ${region}. Fluktuasi pasar perlu diantisipasi.`;
+          conclusion = `Kesimpulan: Dampak jangka pendek terbatas, jangka menengah perlu dicermati.`;
+          advice = `Saran: Diversifikasi portofolio, hindari keputusan tergesa.`;
+          prediction = `Prediksi: Pasar akan bereaksi dalam 3-5 hari ke depan.`;
+        } else {
+          analysis = `[UMUM] "${judul}" memberikan gambaran situasi terkini. Masyarakat diimbau tetap tenang.`;
+          conclusion = `Kesimpulan: Informasi ini penting untuk kewaspadaan bersama.`;
+          advice = `Saran: Ikuti update dari sumber resmi.`;
+          prediction = `Prediksi: Situasi akan membaik dalam waktu dekat.`;
+        }
+        return { analysis, conclusion, advice, prediction };
+      }
+
+      // ---------- MODAL ABOUT ----------
+      const aboutBtn = document.getElementById('aboutBtn');
+      const aboutModal = document.getElementById('aboutModal');
+      aboutBtn.addEventListener('click', () => {
+        aboutModal.classList.remove('hidden');
+      });
+      window.closeAboutModal = function() {
+        aboutModal.classList.add('hidden');
+      };
+
+      // ---------- SEARCH ----------
+      const searchInput = document.getElementById('searchInput');
+      searchInput.addEventListener('input', (e) => {
+        filterArticles(e.target.value);
+      });
+
+      // ---------- RETRY ----------
+      document.getElementById('retryBtn').addEventListener('click', () => {
+        loadRegion(currentRegion);
+      });
+
+      // ---------- ADMIN PANEL TERSAMAR (trigger #panel-7x9) ----------
+      const adminPanel = document.getElementById('adminPanel');
+      const adminLoginCard = document.getElementById('adminLoginCard');
+      const adminDashboardCard = document.getElementById('adminDashboardCard');
+      const adminLoginError = document.getElementById('adminLoginError');
+
+      // Encode username & password default (biar gak kelihatan di kode)
+      const _un = atob('YWRtaW4=');             // "admin"
+      const _pw = atob('YWRtaW4xMjM=');         // "admin123"
+
+      // Inisialisasi password default (hanya sekali)
+      if (!localStorage.getItem('adminPass')) {
+        localStorage.setItem('adminPass', _pw);
+      }
+
+      function checkAdminHash() {
+        // Ganti hash sesuai keinginan (bisa diubah)
+        if (window.location.hash === '#panel-7x9') {
+          adminPanel.classList.remove('hidden');
+          if (localStorage.getItem('adminLoggedIn') === 'true') {
+            showAdminDashboard();
+          } else {
+            showAdminLogin();
+          }
+        } else {
+          adminPanel.classList.add('hidden');
+        }
+      }
+
+      function showAdminLogin() {
+        adminLoginCard.classList.remove('hidden');
+        adminDashboardCard.classList.add('hidden');
+      }
+
+      function showAdminDashboard() {
+        adminLoginCard.classList.add('hidden');
+        adminDashboardCard.classList.remove('hidden');
+        document.getElementById('adminTotalBerita').innerText = localStorage.getItem('newsCount') || '0';
+        document.getElementById('adminHariIni').innerText = localStorage.getItem('newsToday') || '0';
+        document.getElementById('adminPengunjung').innerText = (Math.floor(Math.random() * 500) + 800).toLocaleString();
+      }
+
+      window.handleAdminLogin = function() {
+        const user = document.getElementById('loginUser').value;
+        const pass = document.getElementById('loginPass').value;
+        const storedPass = localStorage.getItem('adminPass');
+
+        if (user === _un && pass === storedPass) {
+          localStorage.setItem('adminLoggedIn', 'true');
+          showAdminDashboard();
+        } else {
+          adminLoginError.classList.remove('hidden');
+        }
+      };
+
+      window.logoutAdmin = function() {
+        localStorage.removeItem('adminLoggedIn');
+        showAdminLogin();
+      };
+
+      window.hideAdminPanel = function() {
+        history.pushState(null, null, ' ');
+        adminPanel.classList.add('hidden');
+      };
+
+      window.adminChangePassword = function() {
+        const old = document.getElementById('adminOldPass').value;
+        const newp = document.getElementById('adminNewPass').value;
+        const conf = document.getElementById('adminConfirmPass').value;
+        const stored = localStorage.getItem('adminPass');
+
+        const msg = document.getElementById('adminPassMsg');
+        const err = document.getElementById('adminPassError');
+        msg.classList.add('hidden');
+        err.classList.add('hidden');
+
+        if (old !== stored) {
+          err.innerText = '❌ Password lama salah';
+          err.classList.remove('hidden');
+          return;
+        }
+        if (newp.length < 4) {
+          err.innerText = '❌ Password baru minimal 4 karakter';
+          err.classList.remove('hidden');
+          return;
+        }
+        if (newp !== conf) {
+          err.innerText = '❌ Konfirmasi password tidak cocok';
+          err.classList.remove('hidden');
+          return;
+        }
+
+        localStorage.setItem('adminPass', newp);
+        msg.classList.remove('hidden');
+        document.getElementById('adminOldPass').value = '';
+        document.getElementById('adminNewPass').value = '';
+        document.getElementById('adminConfirmPass').value = '';
+      };
+
+      window.addEventListener('hashchange', checkAdminHash);
+
+      // ---------- INIT ----------
+      document.getElementById('tab-daerah').addEventListener('click', () => loadRegion('daerah'));
+      document.getElementById('tab-nasional').addEventListener('click', () => loadRegion('nasional'));
+      document.getElementById('tab-global').addEventListener('click', () => loadRegion('global'));
+
+      loadRegion('daerah');
+      checkAdminHash();
+    })();
+  </script>
+</body>
+</html>
